@@ -4,7 +4,6 @@ Sets two LiveSplit custom variables: "Hits" (the current split) and "Total Hits"
 Stops when LiveSplit closes. AutoHitCounter can be started and closed at any time.
 """
 
-import argparse
 import base64
 import json
 import os
@@ -12,6 +11,8 @@ import socket
 import subprocess
 import time
 from pathlib import Path
+
+import click
 
 OVERLAY = ("localhost", 16200)  # AutoHitCounter's overlay server
 PIPE = r"\\.\pipe\LiveSplit"
@@ -143,13 +144,17 @@ class Splitter:
         return total - self.starts.get(index, total), total - min(self.starts.values())
 
 
-def main():
+@click.command(help=__doc__, context_settings={"ignore_unknown_options": True})
+@click.option("--run", is_flag=True, help="First start LiveSplit: COMMAND is LiveSplit.exe and its arguments.")
+@click.argument("command", nargs=-1, type=click.UNPROCESSED)
+def main(run, command):
     """Copy the hits until LiveSplit closes."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", nargs=argparse.REMAINDER, help="start this LiveSplit.exe with these arguments first")
-    args = parser.parse_args()
-    if args.run:
-        subprocess.Popen(args.run, cwd=Path(args.run[0]).parent)
+    if command and not run:
+        raise click.UsageError("Give --run before a command to start.")
+    if run:
+        if not command:
+            raise click.UsageError("--run needs the path of LiveSplit.exe.")
+        subprocess.Popen(command, cwd=Path(command[0]).parent)
     counter, splitter, shown = HitCounter(), Splitter(), None
     try:
         livesplit = LiveSplit()
