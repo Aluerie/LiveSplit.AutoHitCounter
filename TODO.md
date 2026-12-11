@@ -6,7 +6,9 @@ The component (`src/`) replaces `hits.py`. It was tested in LiveSplit 1.8.37 aga
 
 - [ ] Use it in a real run with AutoHitCounter and the game.
 - [ ] Then delete `hits.py` and the Python setup (`pyproject.toml`, `uv.lock`), and start LiveSplit directly from the `Sekiro AUB.lnk` shortcut instead of through `hits.py`.
-- [ ] Settings in the layout editor, if needed: the port, the row's name, showing only the split or only the run.
+- [x] Settings in the layout editor: which rows to show (ratio, current split, total) and their names.
+- [ ] Test those settings in LiveSplit: turning rows on and off, renaming, saving and reopening the layout, a layout saved by version 0.1.0.
+- [ ] A setting for the port, if needed.
 - [ ] Decide whether to remember the PB's hits per split, to show e.g. "2 (PB 0)". LiveSplit doesn't store them, so the component would keep its own file.
 - [ ] Publish the DLL as a GitHub release, so others can install it without building.
 

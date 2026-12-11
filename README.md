@@ -2,7 +2,15 @@
 
 A [LiveSplit](https://livesplit.org/) component that shows the hits counted by [AutoHitCounter](https://github.com/borgCode/AutoHitCounter), separately for every split. AutoHitCounter counts hits in the FromSoftware games on PC (Dark Souls Remastered, Dark Souls 2 and 3, Sekiro, Elden Ring, Nightreign), so this works with any of them and any splits.
 
-It adds one row to the layout, `Hits  2 / 5`: hits in the current split / hits in the run. It also sets the custom variables `Hits` and `Total Hits`, which a *Text* component with *Custom Variable* checked can show instead.
+It adds rows to the layout, each of which you can turn on or off and rename in the layout editor (double-click the component):
+
+| Row | Default name | Shows | On by default |
+| --- | --- | --- | --- |
+| Hits (Ratio) | `Hits` | `2 / 5`: hits in the current split / hits in the run | ✅ |
+| Hits (Current Split) | `Split Hits` | `2`: hits in the current split | |
+| Hits (Total) | `Total Hits` | `5`: hits in the run | |
+
+It also sets the custom variables `Hits` and `Total Hits`, which a *Text* component with *Custom Variable* checked can show instead.
 
 ## 📦 Install
 
@@ -10,7 +18,7 @@ It adds one row to the layout, `Hits  2 / 5`: hits in the current split / hits i
 2. Copy `LiveSplit.AutoHitCounter.dll` into LiveSplit's `Components` folder.
 3. Start LiveSplit: *Edit Layout* → ➕ → *Information* → *AutoHitCounter Hits*.
 
-AutoHitCounter has to be running while you play, but its profile doesn't matter, and either program can be started or closed at any time. Until AutoHitCounter is found, the row says `no AutoHitCounter`.
+AutoHitCounter has to be running while you play, but its profile doesn't matter, and either program can be started or closed at any time. Until AutoHitCounter is found, the rows say `no AutoHitCounter`.
 
 Undone splits get their hits back, skipped splits count none, and a hit removed by hand in AutoHitCounter is taken off the current split. Nothing is saved: the counts start over with every run.
 
