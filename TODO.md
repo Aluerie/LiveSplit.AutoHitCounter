@@ -9,7 +9,9 @@ The component (`src/`) replaces `hits.py`. It was tested in LiveSplit 1.8.37 aga
 - [x] Settings in the layout editor: which row a component shows (ratio, current split, total) and its name. Checked in a copy of LiveSplit that two components line up with LiveSplit's own rows.
 - [ ] Test the settings page in LiveSplit: switching the row, renaming, saving and reopening the layout.
 - [ ] A setting for the port, if needed.
-- [ ] Decide whether to remember the PB's hits per split, to show e.g. "2 (PB 0)". LiveSplit doesn't store them, so the component would keep its own file.
+- [x] Remember hits between sessions: the hits PB (fewest hits) in the splits' `Hits PB` variable, every attempt in a `.hits.jsonl` file next to the splits, and *PB Total* and *PB Delta* rows. Tested in a copy of LiveSplit against the stand-in: deltas during a run, a reset mid-run, a finished run with more hits (PB kept), and `Hits PB` saved to the `.lss` from LiveSplit's save prompt.
+- [ ] Check the history file and the hits PB after a real session.
+- [ ] Use the history: e.g. a script or a page with averages and how often each split is hitless.
 - [ ] Publish the DLL as a GitHub release, so others can install it without building.
 
 ## 📊 Hits column

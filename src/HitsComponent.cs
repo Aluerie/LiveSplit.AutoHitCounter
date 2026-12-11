@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using System.Xml;
 using LiveSplit.Model;
@@ -10,8 +11,8 @@ using LiveSplit.UI.Components;
 namespace LiveSplit.AutoHitCounter;
 
 /// <summary>
-/// One layout row fed by AutoHitCounter: "Hits 2 / 5" (this split / this run), "Split Hits 2" or "Total Hits 5",
-/// as chosen in its settings. Add it once for every row.
+/// One layout row fed by AutoHitCounter: "Hits 2 / 5" (this split / this run), "Split Hits 2", "Total Hits 5",
+/// "PB Hits 4" or "Hits vs PB +1", as chosen in its settings. Add it once for every row.
 /// </summary>
 /// <remarks>
 /// Like LiveSplit's own information components, it wraps a single <see cref="InfoTextComponent"/>, so its rows line
@@ -25,7 +26,7 @@ public sealed class HitsComponent : IComponent
 
     public HitsComponent(LiveSplitState state)
     {
-        HitsSource.Acquire();
+        HitsSource.Acquire(state);
     }
 
     public string ComponentName => $"AutoHitCounter {HitsSettings.Describe(_settings.Row).Split(':')[0]}";
@@ -44,14 +45,7 @@ public sealed class HitsComponent : IComponent
     public void Update(IInvalidator invalidator, LiveSplitState state, float width, float height, LayoutMode mode)
     {
         _row.InformationName = _settings.Label;
-        _row.InformationValue = HitsSource.Update(state) is (int split, int run)
-            ? _settings.Row switch
-            {
-                HitsRow.Ratio => $"{split} / {run}",
-                HitsRow.Split => split.ToString(),
-                _ => run.ToString(),
-            }
-            : HitsSource.Connected ? "–" : "no AutoHitCounter";
+        _row.InformationValue = Value(state);
         _row.Update(invalidator, state, width, height, mode);
     }
 
@@ -82,6 +76,40 @@ public sealed class HitsComponent : IComponent
         HitsSource.Release();
         _settingsControl?.Dispose();
         _row.Dispose();
+    }
+
+    private string Value(LiveSplitState state)
+    {
+        // Every row keeps the count going, even one that shows only the PB: the history needs it.
+        (int Split, int Run)? hits = HitsSource.Update(state);
+        int[] pb = HitsPb.Read(state.Run);
+        if (_settings.Row == HitsRow.PbTotal)
+        {
+            return pb?.Sum().ToString() ?? "–";
+        }
+
+        if (hits is not (int split, int run))
+        {
+            return HitsSource.Connected ? "–" : "no AutoHitCounter";
+        }
+
+        switch (_settings.Row)
+        {
+            case HitsRow.Ratio:
+                return $"{split} / {run}";
+            case HitsRow.Split:
+                return split.ToString();
+            case HitsRow.Total:
+                return run.ToString();
+            default:
+                if (pb is null || state.CurrentSplitIndex < 0)
+                {
+                    return "–";
+                }
+
+                int delta = HitsPb.Delta(pb, state.CurrentSplitIndex, split, run);
+                return delta > 0 ? $"+{delta}" : delta.ToString();
+        }
     }
 
     private void Prepare(LiveSplitState state)

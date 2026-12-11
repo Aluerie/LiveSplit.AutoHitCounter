@@ -31,7 +31,7 @@ public sealed class HitsSettingsControl : UserControl
     {
         _settings = settings;
         SuspendLayout();
-        Size = new Size(476, 135);
+        Size = new Size(476, 165);
 
         _row.Items.AddRange(HitsSettings.Rows.Select(r => (object)HitsSettings.Describe(r)).ToArray());
         _row.SelectedIndexChanged += (_, _) => RowChanged();
@@ -51,9 +51,11 @@ public sealed class HitsSettingsControl : UserControl
         {
             Text = "Add this component once for every row you want; they all share one count. "
                 + "Hits come from AutoHitCounter's overlay server on port 16200. "
-                + "The component also sets the custom variables \"Hits\" and \"Total Hits\".",
+                + "The component also sets the custom variables \"Hits\" and \"Total Hits\". "
+                + "The finished run with the fewest hits is the hits PB, kept in the splits as the variable "
+                + "\"Hits PB\", and every attempt's hits go to a .hits.jsonl file next to the splits.",
             Location = new Point(Edge, 78),
-            Size = new Size(476 - 2 * Edge, 50),
+            Size = new Size(476 - 2 * Edge, 80),
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
         });
 

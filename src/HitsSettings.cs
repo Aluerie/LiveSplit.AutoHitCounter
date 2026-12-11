@@ -14,12 +14,18 @@ public enum HitsRow
 
     /// <summary>"5": this run.</summary>
     Total,
+
+    /// <summary>"4": the hits PB's hits.</summary>
+    PbTotal,
+
+    /// <summary>"+1": this run's hits against the hits PB's.</summary>
+    PbDelta,
 }
 
 /// <summary>The row a component shows and its name, saved in the layout file.</summary>
 public sealed class HitsSettings
 {
-    public static readonly HitsRow[] Rows = [HitsRow.Ratio, HitsRow.Split, HitsRow.Total];
+    public static readonly HitsRow[] Rows = [HitsRow.Ratio, HitsRow.Split, HitsRow.Total, HitsRow.PbTotal, HitsRow.PbDelta];
 
     public HitsRow Row { get; set; } = HitsRow.Ratio;
 
@@ -29,7 +35,9 @@ public sealed class HitsSettings
     {
         HitsRow.Ratio => "Hits",
         HitsRow.Split => "Split Hits",
-        _ => "Total Hits",
+        HitsRow.Total => "Total Hits",
+        HitsRow.PbTotal => "PB Hits",
+        _ => "Hits vs PB",
     };
 
     /// <summary>What the layout editor lists the row as.</summary>
@@ -37,7 +45,9 @@ public sealed class HitsSettings
     {
         HitsRow.Ratio => "Hits (Ratio): 2 / 5",
         HitsRow.Split => "Hits (Current Split): 2",
-        _ => "Hits (Total): 5",
+        HitsRow.Total => "Hits (Total): 5",
+        HitsRow.PbTotal => "Hits (PB Total): 4",
+        _ => "Hits (PB Delta): +1",
     };
 
     public XmlNode Save(XmlDocument document)

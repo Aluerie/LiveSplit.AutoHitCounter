@@ -1,3 +1,4 @@
+using System.Linq;
 using LiveSplit.Model;
 
 namespace LiveSplit.AutoHitCounter;
@@ -6,6 +7,9 @@ namespace LiveSplit.AutoHitCounter;
 /// The connection and the count that every <see cref="HitsComponent"/> in the layout shares, so that a layout with
 /// a row for the split and one for the run opens one connection and counts once.
 /// </summary>
+/// <remarks>
+/// On a reset it hands the attempt's hits to <see cref="HitsHistory"/>, and a finished run's to <see cref="HitsPb"/>.
+/// </remarks>
 internal static class HitsSource
 {
     public const string HitsVariable = "Hits";
@@ -15,6 +19,7 @@ internal static class HitsSource
 
     private static readonly object Lock = new();
     private static HitCounterClient _client;
+    private static LiveSplitState _state;
     private static Splitter _splitter;
     private static int _users;
     private static (int Split, int Run)? _shown;
@@ -22,7 +27,7 @@ internal static class HitsSource
     /// <summary>Whether the connection to AutoHitCounter is open.</summary>
     public static bool Connected => _client?.Connected ?? false;
 
-    public static void Acquire()
+    public static void Acquire(LiveSplitState state)
     {
         lock (Lock)
         {
@@ -31,6 +36,8 @@ internal static class HitsSource
                 _client = new HitCounterClient(Port);
                 _splitter = new Splitter();
                 _shown = null;
+                _state = state;
+                _state.OnReset += Reset;
             }
         }
     }
@@ -41,6 +48,8 @@ internal static class HitsSource
         {
             if (--_users == 0)
             {
+                _state.OnReset -= Reset;
+                _state = null;
                 _client.Dispose();
                 _client = null;
                 _splitter = null;
@@ -70,6 +79,29 @@ internal static class HitsSource
             }
 
             return hits;
+        }
+    }
+
+    /// <summary>
+    /// The timer was reset from <paramref name="phase"/>. The <see cref="Splitter"/> hasn't seen the reset yet, so
+    /// it still holds the attempt's hits.
+    /// </summary>
+    private static void Reset(object sender, TimerPhase phase)
+    {
+        lock (Lock)
+        {
+            int[] hits = _splitter?.SplitHits().Take(_state.Run.Count).ToArray() ?? [];
+            if (hits.Length == 0)
+            {
+                return;
+            }
+
+            bool finished = phase == TimerPhase.Ended;
+            HitsHistory.Record(_state, hits, finished);
+            if (finished)
+            {
+                HitsPb.Offer(_state.Run, hits);
+            }
         }
     }
 }

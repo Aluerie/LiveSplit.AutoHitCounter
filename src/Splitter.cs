@@ -49,4 +49,20 @@ public sealed class Splitter
         int start = _starts.TryGetValue(index, out int s) ? s : total;
         return (total - start, total - _starts.Values.Min());
     }
+
+    /// <summary>
+    /// Hits in every split up to the current one, as the last <see cref="Update"/> counted them; empty while the
+    /// timer is not running. They add up to the hits in the run.
+    /// </summary>
+    public int[] SplitHits()
+    {
+        var hits = new int[System.Math.Max(_index + 1, 0)];
+        for (int i = 0; i < hits.Length; i++)
+        {
+            int end = i < _index ? _starts[i + 1] : _total;
+            hits[i] = end - _starts[i];
+        }
+
+        return hits;
+    }
 }
