@@ -1,19 +1,38 @@
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
 namespace LiveSplit.AutoHitCounter;
 
 /// <summary>The component's page in the layout editor: which row it shows, and the row's name.</summary>
+/// <remarks>
+/// A fixed size and fixed positions, like LiveSplit's own settings pages: the layout editor doesn't give an
+/// auto-sized control any width.
+/// </remarks>
 public sealed class HitsSettingsControl : UserControl
 {
+    private const int Edge = 7;
+    private const int FieldLeft = 70;
+    private const int FieldWidth = 250;
+
     private readonly HitsSettings _settings;
-    private readonly ComboBox _row = new() { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
-    private readonly TextBox _label = new() { Dock = DockStyle.Fill };
+
+    private readonly ComboBox _row = new()
+    {
+        DropDownStyle = ComboBoxStyle.DropDownList,
+        Location = new Point(FieldLeft, 10),
+        Width = FieldWidth,
+    };
+
+    private readonly TextBox _label = new() { Location = new Point(FieldLeft, 40), Width = FieldWidth };
     private bool _loading;
 
     public HitsSettingsControl(HitsSettings settings)
     {
         _settings = settings;
+        SuspendLayout();
+        Size = new Size(476, 135);
+
         _row.Items.AddRange(HitsSettings.Rows.Select(r => (object)HitsSettings.Describe(r)).ToArray());
         _row.SelectedIndexChanged += (_, _) => RowChanged();
         _label.TextChanged += (_, _) =>
@@ -24,27 +43,24 @@ public sealed class HitsSettingsControl : UserControl
             }
         };
 
-        var table = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top, Padding = new Padding(7) };
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        table.Controls.Add(new Label { Text = "Row:", AutoSize = true, Anchor = AnchorStyles.Left });
-        table.Controls.Add(_row);
-        table.Controls.Add(new Label { Text = "Name:", AutoSize = true, Anchor = AnchorStyles.Left });
-        table.Controls.Add(_label);
-
-        var note = new Label
+        Controls.Add(new Label { Text = "Row:", AutoSize = true, Location = new Point(Edge, 13) });
+        Controls.Add(_row);
+        Controls.Add(new Label { Text = "Name:", AutoSize = true, Location = new Point(Edge, 43) });
+        Controls.Add(_label);
+        Controls.Add(new Label
         {
-            Text = "Add this component once for every row you want. All of them share one count.\r\n"
-                + "Hits come from AutoHitCounter (its overlay server on port 16200). The component also\r\n"
-                + "sets the custom variables \"Hits\" and \"Total Hits\".",
-            AutoSize = true,
-            Padding = new Padding(0, 7, 0, 0),
-        };
-        table.Controls.Add(note);
-        table.SetColumnSpan(note, 2);
+            Text = "Add this component once for every row you want; they all share one count. "
+                + "Hits come from AutoHitCounter's overlay server on port 16200. "
+                + "The component also sets the custom variables \"Hits\" and \"Total Hits\".",
+            Location = new Point(Edge, 78),
+            Size = new Size(476 - 2 * Edge, 50),
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+        });
 
-        Controls.Add(table);
-        AutoSize = true;
+        // Designed at 96 DPI with an 8.25 pt font, like LiveSplit's own pages, which scale the same way.
+        AutoScaleDimensions = new SizeF(6F, 13F);
+        AutoScaleMode = AutoScaleMode.Font;
+        ResumeLayout(false);
         Reload();
     }
 
