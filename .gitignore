@@ -1,0 +1,8 @@
+# Python
+.venv/
+.ruff_cache/
+__pycache__/
+
+# .NET build output, for the LiveSplit component
+bin/
+obj/

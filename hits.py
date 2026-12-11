@@ -98,7 +98,7 @@ class LiveSplit:
         while True:
             try:
                 # Held open for as long as the script runs.
-                self.pipe = open(PIPE, "r+b", buffering=0)  # noqa: SIM115
+                self.pipe = open(PIPE, "r+b", buffering=0)  # ruff: ignore[open-file-without-context-manager, builtin-open]
                 return
             except OSError:
                 if time.monotonic() > deadline:

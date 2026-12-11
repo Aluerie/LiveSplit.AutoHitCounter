@@ -1,0 +1,32 @@
+[project]
+name = "LiveSplit.AutoHitCounter"
+version = "0.1.0"
+description = "Hits per split in LiveSplit, counted by AutoHitCounter"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "click>=8.5.1",
+]
+
+[dependency-groups]
+dev = ["ruff", "ty"]
+
+[tool.uv]
+# Not a package to install: one script, until the LiveSplit component replaces it.
+package = false
+
+[tool.ruff]
+line-length = 120
+preview = true  # named rules in `# ruff: ignore[...]`
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",  # pycodestyle, Pyflakes
+    "I",            # import order
+    "UP",           # pyupgrade
+    "B",            # bugbear
+    "SIM",          # simplify
+    "C4",           # comprehensions
+    "PTH",          # pathlib over os.path
+    "RUF",
+]
