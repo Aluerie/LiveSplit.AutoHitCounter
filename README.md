@@ -1,25 +1,34 @@
 # 😵 LiveSplit.AutoHitCounter
 
-Shows the hits counted by [AutoHitCounter](https://github.com/borgCode/AutoHitCounter) in [LiveSplit](https://livesplit.org/), counted separately for every split. AutoHitCounter counts hits in the FromSoftware games on PC (Dark Souls Remastered, Dark Souls 2 and 3, Sekiro, Elden Ring, Nightreign), so this works with any of them and any splits.
+A [LiveSplit](https://livesplit.org/) component that shows the hits counted by [AutoHitCounter](https://github.com/borgCode/AutoHitCounter), separately for every split. AutoHitCounter counts hits in the FromSoftware games on PC (Dark Souls Remastered, Dark Souls 2 and 3, Sekiro, Elden Ring, Nightreign), so this works with any of them and any splits.
 
-For now it's a Python script, `hits.py`. It is meant to become a LiveSplit component (see [`TODO.md`](TODO.md)).
+It adds one row to the layout, `Hits  2 / 5`: hits in the current split / hits in the run. It also sets the custom variables `Hits` and `Total Hits`, which a *Text* component with *Custom Variable* checked can show instead.
 
-## 🚀 Usage
+## 📦 Install
 
-`hits.py` sets two LiveSplit custom variables: `Hits` (the current split) and `Total Hits` (the current run). A *Text* component in the layout with *Custom Variable* checked shows each of them. AutoHitCounter has to be running, but its profile doesn't matter. It can be started and closed at any time.
+1. Close LiveSplit.
+2. Copy `LiveSplit.AutoHitCounter.dll` into LiveSplit's `Components` folder.
+3. Start LiveSplit: *Edit Layout* → ➕ → *Information* → *AutoHitCounter Hits*.
 
-Start LiveSplit through it:
+AutoHitCounter has to be running while you play, but its profile doesn't matter, and either program can be started or closed at any time. Until AutoHitCounter is found, the row says `no AutoHitCounter`.
+
+Undone splits get their hits back, skipped splits count none, and a hit removed by hand in AutoHitCounter is taken off the current split. Nothing is saved: the counts start over with every run.
+
+## 🔨 Build
+
+Needs the .NET SDK (8 or later) on Windows. LiveSplit 1.8.37 is built for .NET Framework 4.8.1, and the component builds against the `LiveSplit.Core.dll` of an installed LiveSplit:
 
 ```sh
-uv run hits.py --run "path/to/LiveSplit.exe" -s "splits.lss" -l "layout.lsl"
+dotnet build src -c Release
 ```
 
-Without `--run`, it connects to a LiveSplit that is already open. It stops when LiveSplit closes.
-
-Splits that are undone get their hits back, and a hit removed by hand in AutoHitCounter is taken off the current split.
+The DLL lands in `src/bin/Release/`. The default LiveSplit folder is the WinGet one; give another with `-p:LiveSplitDir="C:\path\to\LiveSplit"`. Add `-p:Install=true` to copy the DLL into that LiveSplit's `Components` folder (close LiveSplit first).
 
 ## ⚙️ How it works
 
-- AutoHitCounter's overlay server (`localhost:16200`) sends its state over a WebSocket; the script keeps the latest `totalHits`.
-- LiveSplit's named pipe (`\\.\pipe\LiveSplit`) gives the current split index, and takes the custom variables.
-- The pipe stays open for the whole run, because LiveSplit 1.8.37 never frees a closed one and then hangs on exit. Keeping it open makes LiveSplit log a crash on exit, but only after it has saved everything.
+- AutoHitCounter's overlay server (`ws://localhost:16200`) sends its state over a WebSocket; the component keeps the latest `totalHits`, and reconnects every 3 seconds while AutoHitCounter is closed.
+- On every LiveSplit frame it compares that total and LiveSplit's current split with what it saw before (`src/Splitter.cs`).
+
+## 🐍 The old script
+
+`hits.py` is the Python script this component replaces: it starts LiveSplit, polls its named pipe and sets the same two custom variables. It stays until the component has been through a real run (see [`TODO.md`](TODO.md)). Don't use both at once, as they would both set the variables.

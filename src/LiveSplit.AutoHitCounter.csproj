@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- LiveSplit 1.8.37 is built for .NET Framework 4.8.1, so its components must target it too. -->
+    <TargetFramework>net481</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>LiveSplit.AutoHitCounter</AssemblyName>
+    <RootNamespace>LiveSplit.AutoHitCounter</RootNamespace>
+    <Version>0.1.0</Version>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- The LiveSplit install to build against and copy the DLL into (`dotnet build -p:LiveSplitDir=...`). -->
+    <LiveSplitDir Condition="'$(LiveSplitDir)' == ''">$(LOCALAPPDATA)\Microsoft\WinGet\Packages\LiveSplit.LiveSplit_Microsoft.Winget.Source_8wekyb3d8bbwe</LiveSplitDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Private=false: LiveSplit already loads these, so they are not copied next to the component. -->
+    <Reference Include="LiveSplit.Core">
+      <HintPath>$(LiveSplitDir)\LiveSplit.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UpdateManager">
+      <HintPath>$(LiveSplitDir)\UpdateManager.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+
+  <!-- `dotnet build -p:Install=true` copies the DLL into LiveSplit's Components folder (close LiveSplit first). -->
+  <Target Name="InstallComponent" AfterTargets="Build" Condition="'$(Install)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(LiveSplitDir)\Components" />
+    <Message Importance="high" Text="Installed $(TargetFileName) into $(LiveSplitDir)\Components" />
+  </Target>
+
+</Project>

@@ -2,15 +2,13 @@
 
 ## 🧩 LiveSplit component
 
-Replace `hits.py` with a LiveSplit component: a C# DLL for LiveSplit's `Components` folder, added to the layout, so it needs no Python, no launcher and no named pipe.
+The component (`src/`) replaces `hits.py`. It was tested in LiveSplit 1.8.37 against a stand-in for AutoHitCounter's server (start, hits, split, undo, skip, a hit removed by hand, reset), and its `Splitter` gives the same counts as the script's on 3000 random runs.
 
-- [ ] Project: .NET Framework 4.8 class library referencing `LiveSplit.Core.dll` and `UpdateManager.dll` from a LiveSplit install, with a component factory.
-- [ ] Follow the current split from LiveSplit's state events (split, undo, skip, reset) instead of polling the pipe.
-- [ ] Port the WebSocket client to `ClientWebSocket`, reconnecting when AutoHitCounter starts or closes.
-- [ ] Port `Splitter` (per-split counting, undo, hits removed by hand).
-- [ ] Draw `Hits` and `Total Hits` itself, with settings in the layout editor, and keep setting the `Hits` and `Total Hits` custom variables too.
+- [ ] Use it in a real run with AutoHitCounter and the game.
+- [ ] Then delete `hits.py` and the Python setup (`pyproject.toml`, `uv.lock`), and start LiveSplit directly from the `Sekiro AUB.lnk` shortcut instead of through `hits.py`.
+- [ ] Settings in the layout editor, if needed: the port, the row's name, showing only the split or only the run.
 - [ ] Decide whether to remember the PB's hits per split, to show e.g. "2 (PB 0)". LiveSplit doesn't store them, so the component would keep its own file.
-- [ ] Delete `hits.py` and the Python setup once the component works in a real run.
+- [ ] Publish the DLL as a GitHub release, so others can install it without building.
 
 ## 📊 Hits column
 
