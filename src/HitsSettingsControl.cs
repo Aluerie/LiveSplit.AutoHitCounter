@@ -1,45 +1,42 @@
+using System.Linq;
 using System.Windows.Forms;
 
 namespace LiveSplit.AutoHitCounter;
 
-/// <summary>The component's page in the layout editor: a checkbox and a name for every row.</summary>
+/// <summary>The component's page in the layout editor: which row it shows, and the row's name.</summary>
 public sealed class HitsSettingsControl : UserControl
 {
     private readonly HitsSettings _settings;
-    private readonly CheckBox[] _show = new CheckBox[HitsSettings.Rows.Length];
-    private readonly TextBox[] _labels = new TextBox[HitsSettings.Rows.Length];
+    private readonly ComboBox _row = new() { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
+    private readonly TextBox _label = new() { Dock = DockStyle.Fill };
+    private bool _loading;
 
     public HitsSettingsControl(HitsSettings settings)
     {
         _settings = settings;
-
-        var table = new TableLayoutPanel
+        _row.Items.AddRange(HitsSettings.Rows.Select(r => (object)HitsSettings.Describe(r)).ToArray());
+        _row.SelectedIndexChanged += (_, _) => RowChanged();
+        _label.TextChanged += (_, _) =>
         {
-            ColumnCount = 2,
-            AutoSize = true,
-            Dock = DockStyle.Top,
-            Padding = new Padding(7),
+            if (!_loading)
+            {
+                _settings.Label = _label.Text;
+            }
         };
+
+        var table = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top, Padding = new Padding(7) };
         table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-
-        table.Controls.Add(new Label { Text = "Row", AutoSize = true });
-        table.Controls.Add(new Label { Text = "Name", AutoSize = true });
-        foreach (HitsRow row in HitsSettings.Rows)
-        {
-            int i = (int)row;
-            _show[i] = new CheckBox { Text = HitsSettings.Describe(row), AutoSize = true };
-            _show[i].CheckedChanged += (_, _) => _settings.Show[i] = _show[i].Checked;
-            _labels[i] = new TextBox { Dock = DockStyle.Fill };
-            _labels[i].TextChanged += (_, _) => _settings.Labels[i] = _labels[i].Text;
-            table.Controls.Add(_show[i]);
-            table.Controls.Add(_labels[i]);
-        }
+        table.Controls.Add(new Label { Text = "Row:", AutoSize = true, Anchor = AnchorStyles.Left });
+        table.Controls.Add(_row);
+        table.Controls.Add(new Label { Text = "Name:", AutoSize = true, Anchor = AnchorStyles.Left });
+        table.Controls.Add(_label);
 
         var note = new Label
         {
-            Text = "This split / this run, from AutoHitCounter (its overlay server on port 16200).\r\n"
-                + "The component also sets the custom variables \"Hits\" and \"Total Hits\".",
+            Text = "Add this component once for every row you want. All of them share one count.\r\n"
+                + "Hits come from AutoHitCounter (its overlay server on port 16200). The component also\r\n"
+                + "sets the custom variables \"Hits\" and \"Total Hits\".",
             AutoSize = true,
             Padding = new Padding(0, 7, 0, 0),
         };
@@ -54,11 +51,29 @@ public sealed class HitsSettingsControl : UserControl
     /// <summary>Show the settings again after LiveSplit loaded new ones.</summary>
     public void Reload()
     {
-        foreach (HitsRow row in HitsSettings.Rows)
+        _loading = true;
+        _row.SelectedIndex = (int)_settings.Row;
+        _label.Text = _settings.Label;
+        _loading = false;
+    }
+
+    /// <summary>A name still at the old row's default follows the new row; one typed by hand stays.</summary>
+    private void RowChanged()
+    {
+        if (_loading)
         {
-            int i = (int)row;
-            _show[i].Checked = _settings.Show[i];
-            _labels[i].Text = _settings.Labels[i];
+            return;
         }
+
+        var row = (HitsRow)_row.SelectedIndex;
+        if (_settings.Label == HitsSettings.DefaultLabel(_settings.Row))
+        {
+            _settings.Label = HitsSettings.DefaultLabel(row);
+            _loading = true;
+            _label.Text = _settings.Label;
+            _loading = false;
+        }
+
+        _settings.Row = row;
     }
 }

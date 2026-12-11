@@ -2,21 +2,21 @@
 
 A [LiveSplit](https://livesplit.org/) component that shows the hits counted by [AutoHitCounter](https://github.com/borgCode/AutoHitCounter), separately for every split. AutoHitCounter counts hits in the FromSoftware games on PC (Dark Souls Remastered, Dark Souls 2 and 3, Sekiro, Elden Ring, Nightreign), so this works with any of them and any splits.
 
-It adds rows to the layout, each of which you can turn on or off and rename in the layout editor (double-click the component):
+It adds a row to the layout. Add the component once for every row you want, and pick what each one shows in its settings (double-click it in the layout editor), where you can also rename it:
 
-| Row | Default name | Shows | On by default |
-| --- | --- | --- | --- |
-| Hits (Ratio) | `Hits` | `2 / 5`: hits in the current split / hits in the run | ✅ |
-| Hits (Current Split) | `Split Hits` | `2`: hits in the current split | |
-| Hits (Total) | `Total Hits` | `5`: hits in the run | |
+| Row | Default name | Shows |
+| --- | --- | --- |
+| Hits (Ratio) | `Hits` | `2 / 5`: hits in the current split / hits in the run |
+| Hits (Current Split) | `Split Hits` | `2`: hits in the current split |
+| Hits (Total) | `Total Hits` | `5`: hits in the run |
 
-It also sets the custom variables `Hits` and `Total Hits`, which a *Text* component with *Custom Variable* checked can show instead.
+All of them share one connection to AutoHitCounter and one count. It also sets the custom variables `Hits` and `Total Hits`, which a *Text* component with *Custom Variable* checked can show instead.
 
 ## 📦 Install
 
 1. Close LiveSplit.
 2. Copy `LiveSplit.AutoHitCounter.dll` into LiveSplit's `Components` folder.
-3. Start LiveSplit: *Edit Layout* → ➕ → *Information* → *AutoHitCounter Hits*.
+3. Start LiveSplit: *Edit Layout* → ➕ → *Information* → *AutoHitCounter Hits*, once per row.
 
 AutoHitCounter has to be running while you play, but its profile doesn't matter, and either program can be started or closed at any time. Until AutoHitCounter is found, the rows say `no AutoHitCounter`.
 

@@ -1,8 +1,9 @@
+using System;
 using System.Xml;
 
 namespace LiveSplit.AutoHitCounter;
 
-/// <summary>The rows the component can show, in the order they are drawn.</summary>
+/// <summary>What a row of the component shows.</summary>
 public enum HitsRow
 {
     /// <summary>"2 / 5": this split / this run.</summary>
@@ -15,16 +16,21 @@ public enum HitsRow
     Total,
 }
 
-/// <summary>Which rows to show and their names, saved in the layout file.</summary>
+/// <summary>The row a component shows and its name, saved in the layout file.</summary>
 public sealed class HitsSettings
 {
     public static readonly HitsRow[] Rows = [HitsRow.Ratio, HitsRow.Split, HitsRow.Total];
 
-    private static readonly string[] DefaultLabels = ["Hits", "Split Hits", "Total Hits"];
+    public HitsRow Row { get; set; } = HitsRow.Ratio;
 
-    public bool[] Show { get; } = [true, false, false];
+    public string Label { get; set; } = DefaultLabel(HitsRow.Ratio);
 
-    public string[] Labels { get; } = (string[])DefaultLabels.Clone();
+    public static string DefaultLabel(HitsRow row) => row switch
+    {
+        HitsRow.Ratio => "Hits",
+        HitsRow.Split => "Split Hits",
+        _ => "Total Hits",
+    };
 
     /// <summary>What the layout editor lists the row as.</summary>
     public static string Describe(HitsRow row) => row switch
@@ -37,25 +43,36 @@ public sealed class HitsSettings
     public XmlNode Save(XmlDocument document)
     {
         XmlElement settings = document.CreateElement("Settings");
-        Add(document, settings, "Version", "2");
-        foreach (HitsRow row in Rows)
-        {
-            Add(document, settings, $"Show{row}", Show[(int)row] ? "True" : "False");
-            Add(document, settings, $"{row}Label", Labels[(int)row]);
-        }
-
+        Add(document, settings, "Version", "3");
+        Add(document, settings, "Row", Row.ToString());
+        Add(document, settings, "Label", Label);
         return settings;
     }
 
-    /// <summary>Read what <see cref="Save"/> wrote. Version 1 had no settings: it showed only the ratio.</summary>
+    /// <summary>
+    /// Read what <see cref="Save"/> wrote. Version 1 had no settings and showed the ratio; version 2 could show
+    /// several rows in one component, of which the first one shown is kept.
+    /// </summary>
     public void Load(XmlNode settings)
     {
-        foreach (HitsRow row in Rows)
+        Row = HitsRow.Ratio;
+        if (Enum.TryParse(settings?["Row"]?.InnerText, out HitsRow row))
         {
-            int i = (int)row;
-            Show[i] = settings?[$"Show{row}"]?.InnerText is string show ? show == "True" : row == HitsRow.Ratio;
-            Labels[i] = settings?[$"{row}Label"]?.InnerText ?? DefaultLabels[i];
+            Row = row;
         }
+        else
+        {
+            foreach (HitsRow r in Rows)
+            {
+                if (settings?[$"Show{r}"]?.InnerText == "True")
+                {
+                    Row = r;
+                    break;
+                }
+            }
+        }
+
+        Label = settings?["Label"]?.InnerText ?? settings?[$"{Row}Label"]?.InnerText ?? DefaultLabel(Row);
     }
 
     private static void Add(XmlDocument document, XmlElement parent, string name, string value)
